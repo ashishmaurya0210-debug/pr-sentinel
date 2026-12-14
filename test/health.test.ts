@@ -1,0 +1,18 @@
+import request from 'supertest';
+import { describe, expect, it } from 'vitest';
+import { createApp } from '../src/server/app.js';
+
+describe('GET /health', () => {
+  it('returns 200 with status ok', async () => {
+    const res = await request(createApp()).get('/health');
+
+    expect(res.status).toBe(200);
+    expect(res.headers['content-type']).toMatch(/json/);
+    expect(res.body).toEqual({ status: 'ok' });
+  });
+
+  it('returns 404 for unknown routes', async () => {
+    const res = await request(createApp()).get('/nope');
+    expect(res.status).toBe(404);
+  });
+});

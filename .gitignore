@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# eval cache (results are committed, raw model cache is not)
+bench/.cache/
+
+.DS_Store
+*.log
