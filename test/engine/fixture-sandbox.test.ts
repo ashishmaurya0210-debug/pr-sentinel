@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { toChangedFiles } from '../../src/engine/diff/to-changed-files.js';
-import type { GitHubPrFile } from '../../src/engine/types.js';
+import type { ChangedFile, GitHubPrFile } from '../../src/engine/types.js';
 
 // Real GitHub response for the PR made by scripts/make-edge-case-pr.sh.
 // Skipped until you have run that script and the fixture exists.
@@ -11,10 +11,18 @@ const hasFixture = existsSync(FIXTURE);
 
 describe.skipIf(!hasFixture)('real GitHub fixture: sandbox edge cases', () => {
   // Vitest still runs this body when skipped, so only read the file if it exists.
-  const files: GitHubPrFile[] = hasFixture ? JSON.parse(readFileSync(FIXTURE, 'utf8')) : [];
-  const byPath = new Map(hasFixture ? toChangedFiles(files).map((f) => [f.path, f]) : []);
+  // Parse lazily, inside each test, so an unfinished toChangedFiles fails tests, not the whole file.
+  let cache: Map<string, ChangedFile> | undefined;
+  const all = () => {
+    if (!cache) {
+      const files = JSON.parse(readFileSync(FIXTURE, 'utf8')) as GitHubPrFile[];
+      cache = new Map(toChangedFiles(files).map((f) => [f.path, f]));
+    }
+    return cache;
+  };
+  const byPath = { keys: () => all().keys() };
   const get = (path: string) => {
-    const f = byPath.get(path);
+    const f = all().get(path);
     if (!f) throw new Error(`fixture has no file ${path}`);
     return f;
   };
