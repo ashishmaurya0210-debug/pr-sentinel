@@ -2,7 +2,7 @@
 
 An AI pull-request reviewer that posts a small number of checked, correctly placed inline comments. The review engine is built and measured on a labelled benchmark first, then connected to GitHub as an App.
 
-> Status: **M0 — foundations.** See [`docs/decisions.md`](docs/decisions.md).
+> Status: **M2 — benchmark frozen.** See [`docs/decisions.md`](docs/decisions.md).
 
 ## Quick start
 
@@ -40,8 +40,8 @@ docs/         decisions, eval log, case study
 ## Roadmap
 
 - [x] M0 Foundations
-- [ ] M1 Diff parser
-- [ ] M2 Benchmark set
+- [x] M1 Diff parser
+- [x] M2 Benchmark set (10 PRs, 7 labels: see bench/README.md)
 - [ ] M3 Review engine (CLI)
 - [ ] M4 Evaluation harness
 - [ ] M5 GitHub App + signed webhooks

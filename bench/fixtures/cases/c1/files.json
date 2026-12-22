@@ -1,0 +1,14 @@
+[
+  {
+    "sha": "76132855ca61381f717e81b092d1bf420b9540f7",
+    "filename": "app/src/pagination.ts",
+    "status": "modified",
+    "additions": 9,
+    "deletions": 1,
+    "changes": 10,
+    "blob_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/blob/3c6e3add916f4cd3b1c6adf2a78b971ec1da64db/app%2Fsrc%2Fpagination.ts",
+    "raw_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/raw/3c6e3add916f4cd3b1c6adf2a78b971ec1da64db/app%2Fsrc%2Fpagination.ts",
+    "contents_url": "https://api.github.com/repos/ashishmaurya0210-debug/pr-sentinel-sandbox/contents/app%2Fsrc%2Fpagination.ts?ref=3c6e3add916f4cd3b1c6adf2a78b971ec1da64db",
+    "patch": "@@ -1,12 +1,20 @@\n+/** One page of results plus paging info. */\n export interface Page<T> {\n   items: T[];\n+  /** 1-based page number actually returned. */\n   page: number;\n   totalPages: number;\n }\n \n+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(min, value), max);\n+\n+/**\n+ * Returns the requested 1-based page. Out-of-range pages are clamped to the\n+ * first or last page, and an empty list still has one (empty) page.\n+ */\n export function paginate<T>(items: T[], page: number, pageSize: number): Page<T> {\n   const totalPages = Math.max(1, Math.ceil(items.length / pageSize));\n-  const current = Math.min(Math.max(1, page), totalPages);\n+  const current = clamp(page, 1, totalPages);\n   const start = (current - 1) * pageSize;\n   return { items: items.slice(start, start + pageSize), page: current, totalPages };\n }"
+  }
+]

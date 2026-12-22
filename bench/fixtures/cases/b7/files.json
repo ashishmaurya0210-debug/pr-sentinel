@@ -1,0 +1,14 @@
+[
+  {
+    "sha": "616ae1844ad2632feb0a5c4b1789db5ab71307f6",
+    "filename": "app/src/reports.ts",
+    "status": "modified",
+    "additions": 14,
+    "deletions": 0,
+    "changes": 14,
+    "blob_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/blob/5fa6307669e2dd26fe79e6f8ed4a956a0a3e412f/app%2Fsrc%2Freports.ts",
+    "raw_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/raw/5fa6307669e2dd26fe79e6f8ed4a956a0a3e412f/app%2Fsrc%2Freports.ts",
+    "contents_url": "https://api.github.com/repos/ashishmaurya0210-debug/pr-sentinel-sandbox/contents/app%2Fsrc%2Freports.ts?ref=5fa6307669e2dd26fe79e6f8ed4a956a0a3e412f",
+    "patch": "@@ -16,3 +16,17 @@ export function monthlyTotals(orders: Order[], year: number): MonthlyTotal[] {\n     .sort(([a], [b]) => a - b)\n     .map(([month, totalCents]) => ({ month, totalCents }));\n }\n+\n+export function monthKey(date: Date): string {\n+  const month = String(date.getMonth()).padStart(2, '0');\n+  return `${date.getFullYear()}-${month}`;\n+}\n+\n+export function totalsByMonthKey(orders: Order[]): Record<string, number> {\n+  const result: Record<string, number> = {};\n+  for (const order of orders) {\n+    const key = monthKey(order.createdAt);\n+    result[key] = (result[key] ?? 0) + orderTotalCents(order);\n+  }\n+  return result;\n+}"
+  }
+]

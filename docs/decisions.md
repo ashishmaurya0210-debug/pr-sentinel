@@ -37,3 +37,9 @@ Short records of choices that shape the project. Each one: context, decision, co
 **Context.** Some files can't or shouldn't be reviewed, and very large PRs would make the model slow and expensive.
 **Decision.** Checks run in a fixed order, first match wins: generated (lockfiles, files inside `dist/` or `build/`, `.min.js`/`.min.css`, `.map`) → binary (by extension) → no patch → patch over 100 KB → over the 400 KB per-PR budget. Every skipped file keeps its reason. Only parsed files use up the budget, measured in bytes with `TextEncoder`.
 **Consequence.** The bot never comments on generated or binary files, cost per PR is bounded, and skip reasons can be shown to the user ("3 files not reviewed: generated").
+
+## 7. Benchmark design and matching rule
+
+**Context.** Review quality is the project's main unknown, so it must be measured, and measurement only means something if the expected answers are fixed in advance.
+**Decision.** 10 sandbox PRs (7 with one seeded, realistic bug; 3 clean), frozen as fixtures with a full repo snapshot at each PR head so eval runs offline and context can include imported files. Labels were written before any engine code. A finding matches a label if it is in the same file and within 2 lines of the labelled range; category is ignored; each label matches at most once; anything else is a false positive.
+**Consequence.** Precision and recall are computed the same way on every run. The ±2-line tolerance accepts a comment on the line next to the bug without rewarding vague comments. With 10 cases the numbers are noisy, so results are reported as counts as well as percentages.

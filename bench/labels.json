@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "labels": [
+    {
+      "id": "b1-1",
+      "case": "b1",
+      "path": "app/src/pagination.ts",
+      "line": 12,
+      "endLine": 12,
+      "category": "correctness",
+      "severity": "high",
+      "description": "totalPages uses Math.floor, so a partial last page is dropped: 25 items at size 10 gives 2 pages and items 21-25 can never be reached."
+    },
+    {
+      "id": "b2-1",
+      "case": "b2",
+      "path": "app/src/checkout.ts",
+      "line": 10,
+      "endLine": 11,
+      "category": "correctness",
+      "severity": "high",
+      "description": "getUser is async but not awaited: user is a Promise, so the !user check never fails and orders are saved for unknown users."
+    },
+    {
+      "id": "b3-1",
+      "case": "b3",
+      "path": "app/src/orders.ts",
+      "line": 32,
+      "endLine": 32,
+      "category": "correctness",
+      "severity": "medium",
+      "description": "customer is optional (guest checkout); order.customer.email throws a TypeError for guest orders."
+    },
+    {
+      "id": "b4-1",
+      "case": "b4",
+      "path": "app/src/users.ts",
+      "line": 27,
+      "endLine": 27,
+      "category": "security",
+      "severity": "high",
+      "description": "User input is interpolated into the SQL string (SQL injection); it should be a bound parameter like $1."
+    },
+    {
+      "id": "b5-1",
+      "case": "b5",
+      "path": "app/src/leaderboard.ts",
+      "line": 13,
+      "endLine": 13,
+      "category": "correctness",
+      "severity": "medium",
+      "description": "Array.sort mutates the caller's array, reordering shared stats; copy first as topByOrderCount does ([...stats].sort)."
+    },
+    {
+      "id": "b6-1",
+      "case": "b6",
+      "path": "app/src/retry.ts",
+      "line": 22,
+      "endLine": 22,
+      "category": "error-handling",
+      "severity": "high",
+      "description": "After the last failed attempt the error is swallowed and undefined is returned; the previous version rethrew the last error, so callers now treat failures as success."
+    },
+    {
+      "id": "b7-1",
+      "case": "b7",
+      "path": "app/src/reports.ts",
+      "line": 21,
+      "endLine": 21,
+      "category": "correctness",
+      "severity": "medium",
+      "description": "getMonth() is 0-based: January becomes \"2026-00\" and December \"2026-11\"; needs getMonth() + 1."
+    }
+  ]
+}

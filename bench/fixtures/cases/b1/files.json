@@ -1,0 +1,14 @@
+[
+  {
+    "sha": "ee2fd26df0e14eefc234d4c1a8c0a850eabb946b",
+    "filename": "app/src/pagination.ts",
+    "status": "modified",
+    "additions": 12,
+    "deletions": 3,
+    "changes": 15,
+    "blob_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/blob/5506314c89f90e1311da08bcbc98ded3cbfe7733/app%2Fsrc%2Fpagination.ts",
+    "raw_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/raw/5506314c89f90e1311da08bcbc98ded3cbfe7733/app%2Fsrc%2Fpagination.ts",
+    "contents_url": "https://api.github.com/repos/ashishmaurya0210-debug/pr-sentinel-sandbox/contents/app%2Fsrc%2Fpagination.ts?ref=5506314c89f90e1311da08bcbc98ded3cbfe7733",
+    "patch": "@@ -2,11 +2,20 @@ export interface Page<T> {\n   items: T[];\n   page: number;\n   totalPages: number;\n+  hasNext: boolean;\n }\n \n+const MAX_PAGE_SIZE = 100;\n+\n export function paginate<T>(items: T[], page: number, pageSize: number): Page<T> {\n-  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));\n+  const size = Math.min(Math.max(1, pageSize), MAX_PAGE_SIZE);\n+  const totalPages = Math.max(1, Math.floor(items.length / size));\n   const current = Math.min(Math.max(1, page), totalPages);\n-  const start = (current - 1) * pageSize;\n-  return { items: items.slice(start, start + pageSize), page: current, totalPages };\n+  const start = (current - 1) * size;\n+  return {\n+    items: items.slice(start, start + size),\n+    page: current,\n+    totalPages,\n+    hasNext: current < totalPages,\n+  };\n }"
+  }
+]
