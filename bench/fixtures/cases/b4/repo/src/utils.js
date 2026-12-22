@@ -1,0 +1,12 @@
+export const helper1 = () => 1;
+export const helper2 = () => 2;
+export const helper3 = () => 3;
+export const helper4 = () => 4;
+export const helper5 = () => 5;
+export const helper6 = () => 6;
+export const helper7 = () => 7;
+export const helper8 = () => 8;
+export const helper9 = () => 9;
+export const helper10 = () => 10;
+export const helper11 = () => 11;
+export const helper12 = () => 12;

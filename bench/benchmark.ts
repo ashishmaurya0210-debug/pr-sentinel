@@ -1,7 +1,8 @@
 // Loads the frozen benchmark (cases, GitHub fixtures, head file contents, labels).
 // Used by the eval harness (M4). Not part of the engine, so file I/O is fine here.
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { GitHubPrFile } from '../src/engine/types.js';
 
 export type CaseKind = 'bug' | 'clean';
@@ -31,30 +32,55 @@ export type Label = {
 
 export type LoadedCase = BenchCase & {
   githubFiles: GitHubPrFile[];
-  headContent: Record<string, string>; // path -> file at the PR head
+  /** Changed files at the PR head (path -> content). */
+  headContent: Record<string, string>;
+  /** Every file in the repo at the PR head, so context can include imported modules. */
+  repoFiles: Record<string, string>;
   labels: Label[];
 };
 
-const BENCH_DIR = new URL('.', import.meta.url).pathname;
+// fileURLToPath (not URL.pathname) so Windows paths and spaces work.
+const BENCH_DIR = fileURLToPath(new URL('.', import.meta.url));
+
+// Read text with LF line endings, whatever the checkout uses, so line numbers stay stable.
+const readText = (path: string) => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
+
+function readTree(root: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  const walk = (dir: string) => {
+    for (const name of readdirSync(dir)) {
+      const full = join(dir, name);
+      if (statSync(full).isDirectory()) walk(full);
+      else out[relative(root, full).split(sep).join('/')] = readText(full);
+    }
+  };
+  walk(root);
+  return out;
+}
 
 export function loadBenchmark(dir = BENCH_DIR): LoadedCase[] {
-  const { cases } = JSON.parse(readFileSync(join(dir, 'cases.json'), 'utf8')) as {
+  const { cases } = JSON.parse(readText(join(dir, 'cases.json'))) as {
     cases: BenchCase[];
   };
-  const { labels } = JSON.parse(readFileSync(join(dir, 'labels.json'), 'utf8')) as {
+  const { labels } = JSON.parse(readText(join(dir, 'labels.json'))) as {
     labels: Label[];
   };
 
   return cases.map((c) => {
     const caseDir = join(dir, 'fixtures', 'cases', c.id);
-    const githubFiles = JSON.parse(
-      readFileSync(join(caseDir, 'files.json'), 'utf8'),
-    ) as GitHubPrFile[];
+    const githubFiles = JSON.parse(readText(join(caseDir, 'files.json'))) as GitHubPrFile[];
+    const repoFiles = readTree(join(caseDir, 'repo'));
     const headContent: Record<string, string> = {};
     for (const path of c.files) {
-      const file = join(caseDir, 'head', path);
-      if (existsSync(file)) headContent[path] = readFileSync(file, 'utf8');
+      const content = repoFiles[path];
+      if (content !== undefined) headContent[path] = content;
     }
-    return { ...c, githubFiles, headContent, labels: labels.filter((l) => l.case === c.id) };
+    return {
+      ...c,
+      githubFiles,
+      headContent,
+      repoFiles,
+      labels: labels.filter((l) => l.case === c.id),
+    };
   });
 }

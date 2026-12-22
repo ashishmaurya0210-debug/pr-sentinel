@@ -31,12 +31,13 @@ bench/
   benchmark.ts                loadBenchmark(): cases + fixtures + head contents + labels
   fixtures/cases/<id>/
     files.json                GitHub "list PR files" response, frozen
-    head/<path>               each changed file at the PR head SHA (for context)
+    repo/<path>               every file in the sandbox at the PR head SHA (context, imports)
   fixtures/raw/               M1 parser edge-case fixture
   results/                    eval outputs (M4)
 ```
 
 Everything needed for an eval run is on disk: no GitHub calls, so results are reproducible.
+The full repo snapshot matters: some bugs (b2) can only be judged by reading an imported file.
 
 ## Scoring (see decision 7)
 

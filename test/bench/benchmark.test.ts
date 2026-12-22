@@ -12,6 +12,17 @@ describe('benchmark integrity', () => {
     expect(cases.filter((c) => c.kind === 'clean')).toHaveLength(3);
   });
 
+  it('b2 context can see that getUser is async (imported file is in the snapshot)', () => {
+    const b2 = cases.find((c) => c.id === 'b2');
+    expect(b2?.repoFiles['app/src/users.ts']).toMatch(/export async function getUser/);
+  });
+
+  it('repo snapshots contain every changed file', () => {
+    for (const c of cases) {
+      for (const path of c.files) expect(c.repoFiles[path]).toBeDefined();
+    }
+  });
+
   it('label ids are unique', () => {
     const ids = cases.flatMap((c) => c.labels.map((l) => l.id));
     expect(new Set(ids).size).toBe(ids.length);
