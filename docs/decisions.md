@@ -25,3 +25,15 @@ Short records of choices that shape the project. Each one: context, decision, co
 **Context.** Webhooks, HMAC and queues are solved problems. Whether the review findings are useful and low-noise is the only real unknown.
 **Decision.** Build the engine as a pure module (`ChangedFile[]` in, `Finding[]` out) and measure it on a labelled benchmark before connecting GitHub. The engine imports nothing from Express or GitHub (enforced by ESLint).
 **Consequence.** The CLI, the eval harness and the webhook worker all call the same engine, so an improvement measured in eval is the improvement users see.
+
+## 5. Mapping GitHub file statuses
+
+**Context.** GitHub returns seven file statuses; the engine only needs four.
+**Decision.** `copied → added`; `changed` and `unchanged → modified`; `added`, `removed`, `modified` and `renamed` map to themselves.
+**Consequence.** Downstream code handles a small, fixed set of cases. A copied file is reviewed like a new file.
+
+## 6. Which files are skipped, and size limits
+
+**Context.** Some files can't or shouldn't be reviewed, and very large PRs would make the model slow and expensive.
+**Decision.** Checks run in a fixed order, first match wins: generated (lockfiles, files inside `dist/` or `build/`, `.min.js`/`.min.css`, `.map`) → binary (by extension) → no patch → patch over 100 KB → over the 400 KB per-PR budget. Every skipped file keeps its reason. Only parsed files use up the budget, measured in bytes with `TextEncoder`.
+**Consequence.** The bot never comments on generated or binary files, cost per PR is bounded, and skip reasons can be shown to the user ("3 files not reviewed: generated").
