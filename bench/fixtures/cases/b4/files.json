@@ -1,0 +1,14 @@
+[
+  {
+    "sha": "4ebffd65cd7cb756a3c6209bee54f9d5228fb360",
+    "filename": "app/src/users.ts",
+    "status": "modified",
+    "additions": 9,
+    "deletions": 0,
+    "changes": 9,
+    "blob_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/blob/65b82613d65bb71148f7dd1534cf0e184ac9cb10/app%2Fsrc%2Fusers.ts",
+    "raw_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/raw/65b82613d65bb71148f7dd1534cf0e184ac9cb10/app%2Fsrc%2Fusers.ts",
+    "contents_url": "https://api.github.com/repos/ashishmaurya0210-debug/pr-sentinel-sandbox/contents/app%2Fsrc%2Fusers.ts?ref=65b82613d65bb71148f7dd1534cf0e184ac9cb10",
+    "patch": "@@ -19,3 +19,12 @@ export async function findUserByEmail(db: Db, email: string): Promise<User | nul\n   ]);\n   return rows[0] ?? null;\n }\n+\n+export async function searchUsersByName(db: Db, name: string, limit = 20): Promise<User[]> {\n+  const term = name.trim();\n+  if (term.length < 2) return [];\n+  return db.query<User>(\n+    `SELECT * FROM users WHERE name ILIKE '%${term}%' ORDER BY name LIMIT $1`,\n+    [limit],\n+  );\n+}"
+  }
+]

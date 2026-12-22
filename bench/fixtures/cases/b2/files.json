@@ -1,0 +1,14 @@
+[
+  {
+    "sha": "a9f988fe4a9761cb95632f225120d44a07764ff4",
+    "filename": "app/src/checkout.ts",
+    "status": "added",
+    "additions": 20,
+    "deletions": 0,
+    "changes": 20,
+    "blob_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/blob/a80e23a8a3392e3d3180e7a32b957c0368dfb309/app%2Fsrc%2Fcheckout.ts",
+    "raw_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/raw/a80e23a8a3392e3d3180e7a32b957c0368dfb309/app%2Fsrc%2Fcheckout.ts",
+    "contents_url": "https://api.github.com/repos/ashishmaurya0210-debug/pr-sentinel-sandbox/contents/app%2Fsrc%2Fcheckout.ts?ref=a80e23a8a3392e3d3180e7a32b957c0368dfb309",
+    "patch": "@@ -0,0 +1,20 @@\n+import type { Db } from './db';\n+import { orderTotalCents, type Order } from './orders';\n+import { getUser } from './users';\n+\n+export class CheckoutError extends Error {}\n+\n+export async function placeOrder(db: Db, userId: string, order: Order): Promise<string> {\n+  if (order.items.length === 0) throw new CheckoutError('Order has no items');\n+\n+  const user = getUser(db, userId);\n+  if (!user) throw new CheckoutError('Unknown user');\n+\n+  const totalCents = orderTotalCents(order);\n+  await db.query('INSERT INTO orders (id, user_id, total_cents) VALUES ($1, $2, $3)', [\n+    order.id,\n+    userId,\n+    totalCents,\n+  ]);\n+  return order.id;\n+}"
+  }
+]

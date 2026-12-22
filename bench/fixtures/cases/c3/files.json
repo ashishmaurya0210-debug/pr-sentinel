@@ -1,0 +1,26 @@
+[
+  {
+    "sha": "7303bc5969940b1008a40c2ff695d02c2a8b2b58",
+    "filename": "app/README.md",
+    "status": "modified",
+    "additions": 1,
+    "deletions": 0,
+    "changes": 1,
+    "blob_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/blob/0de97e7c235faf07eabf47a01fe3ff37c7963d42/app%2FREADME.md",
+    "raw_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/raw/0de97e7c235faf07eabf47a01fe3ff37c7963d42/app%2FREADME.md",
+    "contents_url": "https://api.github.com/repos/ashishmaurya0210-debug/pr-sentinel-sandbox/contents/app%2FREADME.md?ref=0de97e7c235faf07eabf47a01fe3ff37c7963d42",
+    "patch": "@@ -9,3 +9,4 @@ Small order-management module used as review material for PR Sentinel.\n - `reports.ts` \u2013 monthly sales totals\n - `leaderboard.ts` \u2013 customer rankings\n - `access.ts` \u2013 permission checks\n+- `money.ts` \u2013 currency formatting"
+  },
+  {
+    "sha": "81ab0ac0433ea9f71151195aa1181481490a81f2",
+    "filename": "app/src/money.ts",
+    "status": "added",
+    "additions": 12,
+    "deletions": 0,
+    "changes": 12,
+    "blob_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/blob/0de97e7c235faf07eabf47a01fe3ff37c7963d42/app%2Fsrc%2Fmoney.ts",
+    "raw_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/raw/0de97e7c235faf07eabf47a01fe3ff37c7963d42/app%2Fsrc%2Fmoney.ts",
+    "contents_url": "https://api.github.com/repos/ashishmaurya0210-debug/pr-sentinel-sandbox/contents/app%2Fsrc%2Fmoney.ts?ref=0de97e7c235faf07eabf47a01fe3ff37c7963d42",
+    "patch": "@@ -0,0 +1,12 @@\n+const formatters = new Map<string, Intl.NumberFormat>();\n+\n+/** Formats an amount in minor units (paise, cents) as a currency string. */\n+export function formatMoney(cents: number, currency = 'INR', locale = 'en-IN'): string {\n+  const key = `${locale}|${currency}`;\n+  let formatter = formatters.get(key);\n+  if (!formatter) {\n+    formatter = new Intl.NumberFormat(locale, { style: 'currency', currency });\n+    formatters.set(key, formatter);\n+  }\n+  return formatter.format(cents / 100);\n+}"
+  }
+]

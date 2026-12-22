@@ -1,0 +1,14 @@
+[
+  {
+    "sha": "5bebbe2e82b66c732794e770c6ecf65defcfaf47",
+    "filename": "app/src/retry.ts",
+    "status": "modified",
+    "additions": 13,
+    "deletions": 4,
+    "changes": 17,
+    "blob_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/blob/5661438898d8a25a61614facf64cd665390612e1/app%2Fsrc%2Fretry.ts",
+    "raw_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/raw/5661438898d8a25a61614facf64cd665390612e1/app%2Fsrc%2Fretry.ts",
+    "contents_url": "https://api.github.com/repos/ashishmaurya0210-debug/pr-sentinel-sandbox/contents/app%2Fsrc%2Fretry.ts?ref=5661438898d8a25a61614facf64cd665390612e1",
+    "patch": "@@ -1,14 +1,23 @@\n const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));\n \n-export async function withRetry<T>(fn: () => Promise<T>, attempts = 3, delayMs = 200): Promise<T> {\n-  let lastError: unknown;\n+export interface RetryOptions {\n+  attempts?: number;\n+  delayMs?: number;\n+  onError?: (error: unknown, attempt: number) => void;\n+}\n+\n+export async function withRetry<T>(\n+  fn: () => Promise<T>,\n+  options: RetryOptions = {},\n+): Promise<T | undefined> {\n+  const { attempts = 3, delayMs = 200, onError } = options;\n   for (let attempt = 1; attempt <= attempts; attempt++) {\n     try {\n       return await fn();\n     } catch (error) {\n-      lastError = error;\n+      onError?.(error, attempt);\n       if (attempt < attempts) await sleep(delayMs * attempt);\n     }\n   }\n-  throw lastError;\n+  return undefined;\n }"
+  }
+]

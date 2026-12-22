@@ -1,0 +1,14 @@
+[
+  {
+    "sha": "13fef4b99322215c37d2bbd464556adde9d69a3e",
+    "filename": "app/src/access.ts",
+    "status": "modified",
+    "additions": 9,
+    "deletions": 0,
+    "changes": 9,
+    "blob_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/blob/0e51afa14dd8d397b306ba72e45705b43a5ac478/app%2Fsrc%2Faccess.ts",
+    "raw_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/raw/0e51afa14dd8d397b306ba72e45705b43a5ac478/app%2Fsrc%2Faccess.ts",
+    "contents_url": "https://api.github.com/repos/ashishmaurya0210-debug/pr-sentinel-sandbox/contents/app%2Fsrc%2Faccess.ts?ref=0e51afa14dd8d397b306ba72e45705b43a5ac478",
+    "patch": "@@ -12,3 +12,12 @@ export function canEditOrder(user: User, order: Order): boolean {\n   if (user.role === 'admin') return true;\n   return user.role === 'staff' && order.customer !== undefined;\n }\n+\n+const ONE_DAY_MS = 24 * 60 * 60 * 1000;\n+\n+export function canDeleteOrder(user: User, order: Order, now: Date = new Date()): boolean {\n+  if (!user.active) return false;\n+  if (user.role === 'admin') return true;\n+  const ageMs = now.getTime() - order.createdAt.getTime();\n+  return user.role === 'staff' && ageMs >= 0 && ageMs < ONE_DAY_MS;\n+}"
+  }
+]

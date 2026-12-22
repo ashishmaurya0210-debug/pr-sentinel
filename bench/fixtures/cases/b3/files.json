@@ -1,0 +1,14 @@
+[
+  {
+    "sha": "513c816a616bc463bbb730d2f00cdc3ab4be8f75",
+    "filename": "app/src/orders.ts",
+    "status": "modified",
+    "additions": 6,
+    "deletions": 0,
+    "changes": 6,
+    "blob_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/blob/ba7e49536849abcf7ab5632a6145eaa49f39968c/app%2Fsrc%2Forders.ts",
+    "raw_url": "https://github.com/ashishmaurya0210-debug/pr-sentinel-sandbox/raw/ba7e49536849abcf7ab5632a6145eaa49f39968c/app%2Fsrc%2Forders.ts",
+    "contents_url": "https://api.github.com/repos/ashishmaurya0210-debug/pr-sentinel-sandbox/contents/app%2Fsrc%2Forders.ts?ref=ba7e49536849abcf7ab5632a6145eaa49f39968c",
+    "patch": "@@ -25,3 +25,9 @@ export function orderLabel(order: Order): string {\n   const who = order.customer ? order.customer.name : 'Guest';\n   return `#${order.id} (${who})`;\n }\n+\n+export function orderSummary(order: Order): string {\n+  const total = (orderTotalCents(order) / 100).toFixed(2);\n+  const itemCount = order.items.reduce((n, item) => n + item.quantity, 0);\n+  return `Order #${order.id}: ${itemCount} item(s), ${total}, receipt sent to ${order.customer.email}`;\n+}"
+  }
+]
