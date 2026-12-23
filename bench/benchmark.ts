@@ -3,7 +3,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { GitHubPrFile } from '../src/engine/types.js';
+import { toChangedFiles } from '../src/engine/diff/to-changed-files.js';
+import type { GitHubPrFile, ReviewInput } from '../src/engine/types.js';
 
 export type CaseKind = 'bug' | 'clean';
 
@@ -83,4 +84,13 @@ export function loadBenchmark(dir = BENCH_DIR): LoadedCase[] {
       labels: labels.filter((l) => l.case === c.id),
     };
   });
+}
+
+/** Engine input for a case: parsed files with head content, plus the repo snapshot. */
+export function toReviewInput(c: LoadedCase): ReviewInput {
+  const files = toChangedFiles(c.githubFiles).map((f) => {
+    const headContent = c.headContent[f.path];
+    return headContent === undefined ? f : { ...f, headContent };
+  });
+  return { title: c.title, body: c.body, files, repoFiles: c.repoFiles };
 }

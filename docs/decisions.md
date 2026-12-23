@@ -43,3 +43,15 @@ Short records of choices that shape the project. Each one: context, decision, co
 **Context.** Review quality is the project's main unknown, so it must be measured, and measurement only means something if the expected answers are fixed in advance.
 **Decision.** 10 sandbox PRs (7 with one seeded, realistic bug; 3 clean), frozen as fixtures with a full repo snapshot at each PR head so eval runs offline and context can include imported files. Labels were written before any engine code. A finding matches a label if it is in the same file and within 2 lines of the labelled range; category is ignored; each label matches at most once; anything else is a false positive.
 **Consequence.** Precision and recall are computed the same way on every run. The ±2-line tolerance accepts a comment on the line next to the bug without rewarding vague comments. With 10 cases the numbers are noisy, so results are reported as counts as well as percentages.
+
+## 8. The AI suggests, the gate decides
+
+**Context.** Model output can be wrong, noisy, badly formatted, or influenced by text in the PR. A comment on the wrong line is rejected by GitHub; a comment with a link or @mention is a spam or phishing risk.
+**Decision.** The model only produces candidate findings. Plain code decides what survives, in a fixed order: valid shape → file in the PR and not skipped → line is an added line → severity at least `medium` → not a duplicate (same file and category within 2 lines) → text cleaned of links, @mentions and HTML → at most 3 per file and 5 per PR, most severe first. Every rejection keeps a reason.
+**Consequence.** Whatever the model says, the bot can only comment on lines the PR added, with bounded volume and safe text. Drop reasons make eval failures explainable ("the model was right but on line 15, which isn't an added line").
+
+## 9. Untrusted PR text and provider independence
+
+**Context.** PR titles, descriptions and code are written by whoever opens the PR, and may contain instructions aimed at the model ("ignore your rules").
+**Decision.** PR text is wrapped in `<untrusted_pr>` tags, closing tags inside it are neutralised, and the system prompt says never to follow instructions in the data. The engine depends only on `ReviewProvider.complete({ system, user })`; Anthropic and OpenAI-compatible providers are thin `fetch` adapters outside the engine, chosen by `LLM_PROVIDER`.
+**Consequence.** Prompt injection can at most change what the model suggests, which the gate still filters (decision 8), and the bot never approves anything (decision 3). The model can be swapped without touching review logic, and all tests run with a fake provider: no key, no network, no cost.

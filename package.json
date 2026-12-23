@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
-    "eval": "echo \"eval harness arrives in M4\" && exit 0"
+    "eval": "echo \"eval harness arrives in M4\" && exit 0",
+    "review": "tsx scripts/review.ts"
   },
   "author": "",
   "license": "MIT",

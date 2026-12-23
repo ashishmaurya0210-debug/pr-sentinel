@@ -9,7 +9,19 @@ function int(name: string, fallback: number): number {
   return value;
 }
 
+const str = (name: string, fallback = '') => process.env[name]?.trim() || fallback;
+
 export const config = {
   port: int('PORT', 3000),
-  nodeEnv: process.env.NODE_ENV ?? 'development',
+  nodeEnv: str('NODE_ENV', 'development'),
+  llm: {
+    provider: str('LLM_PROVIDER', 'anthropic'), // anthropic | openai-compatible
+    apiKey: str('LLM_API_KEY'),
+    model: str('LLM_MODEL'),
+    baseUrl: str('LLM_BASE_URL'), // required for openai-compatible
+    maxTokens: int('LLM_MAX_TOKENS', 2000),
+    timeoutMs: int('LLM_TIMEOUT_MS', 60_000),
+  },
 } as const;
+
+export type LlmConfig = typeof config.llm;
